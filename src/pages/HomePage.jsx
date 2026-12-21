@@ -124,7 +124,7 @@ export default function HomePage() {
               >
                 <Link
                   to={`/menu?category=${cat.id === 'main-course' ? 'non-veg-curries' : cat.id}`}
-                  className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-[#141414] border border-white/10 block shadow-card"
+                  className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-[#FFF4E6] border border-[#FF4D00]/15 block shadow-card"
                 >
                   <img
                     src={cat.image}
