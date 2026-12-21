@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Search, X, ChevronDown } from 'lucide-react';
 import { MENU_CATEGORIES, MENU_META } from '../data/menuData';
 import MenuItemCard from '../components/MenuItemCard';
 
@@ -100,18 +100,18 @@ export default function MenuPage() {
 
       {/* Filter & Search Bar */}
       <section className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#141414]/10">
-        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between gap-2.5 sm:gap-3">
             {/* Search */}
-            <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full sm:col-span-2 lg:flex-1 lg:max-w-sm min-w-0">
+              <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search dishes, paneer, tandoori..."
                 aria-label="Search menu dishes"
-                className="w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] placeholder:text-[#737373] pl-10 pr-9 py-2 text-sm focus:outline-none focus:border-[#FF4D00]"
+                className="w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] placeholder:text-[#737373] pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:border-[#FF4D00]"
               />
               {query && (
                 <button
@@ -125,52 +125,49 @@ export default function MenuPage() {
               )}
             </div>
 
-            {/* Dietary pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              {DIETARY_FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setDietaryFilter(f.id)}
-                  className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border transition-colors ${
-                    dietaryFilter === f.id
-                      ? 'bg-[#FF4D00] text-white border-[#FF4D00]'
-                      : 'bg-[#FFF4E6] text-[#141414] border-[#FF4D00]/20 hover:border-[#FF4D00]'
-                  }`}
+            {/* Dropdown Filters */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 sm:col-span-2 lg:flex lg:items-center gap-2.5 sm:gap-3 min-w-0">
+              {/* Category Dropdown */}
+              <div className="relative w-full lg:w-60 min-w-0">
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
+                  aria-label="Filter by category"
+                  className="appearance-none w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] font-mono text-xs font-bold uppercase tracking-wider pl-4 pr-10 py-2.5 [color-scheme:light] focus:outline-none focus:border-[#FF4D00] cursor-pointer truncate"
                 >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          </div>
+                  <option value="all">All Categories</option>
+                  {MENU_CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#FF4D00] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+                />
+              </div>
 
-          {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto md:flex-wrap md:overflow-visible pb-1">
-            <button
-              type="button"
-              onClick={() => handleCategoryChange('all')}
-              className={`rounded-full px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
-                selectedCategory === 'all'
-                  ? 'bg-[#141414] text-white'
-                  : 'bg-[#FFF4E6] text-[#141414] border border-[#FF4D00]/20 hover:border-[#FF4D00]'
-              }`}
-            >
-              All Categories
-            </button>
-            {MENU_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => handleCategoryChange(cat.id)}
-                className={`rounded-full px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${
-                  selectedCategory === cat.id
-                    ? 'bg-[#141414] text-white'
-                    : 'bg-[#FFF4E6] text-[#141414] border border-[#FF4D00]/20 hover:border-[#FF4D00]'
-                }`}
-              >
-                {cat.title}
-              </button>
-            ))}
+              {/* Dietary Dropdown */}
+              <div className="relative w-full lg:w-48 min-w-0">
+                <select
+                  value={dietaryFilter}
+                  onChange={(e) => setDietaryFilter(e.target.value)}
+                  aria-label="Filter by dietary preference"
+                  className="appearance-none w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] font-mono text-xs font-bold uppercase tracking-wider pl-4 pr-10 py-2.5 [color-scheme:light] focus:outline-none focus:border-[#FF4D00] cursor-pointer truncate"
+                >
+                  {DIETARY_FILTERS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#FF4D00] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
