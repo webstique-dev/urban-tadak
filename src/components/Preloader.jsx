@@ -53,9 +53,9 @@ export default function Preloader() {
         </p>
 
         {/* Split-Center Brand Name */}
-        <div className="preloader-name-area relative mt-3 h-12 sm:h-16 w-full max-w-[360px]">
+        <div className="preloader-name-area relative mt-3 h-12 sm:h-16 w-[min(94vw,640px)]">
           <div className="preloader-half preloader-half-left absolute inset-0 flex items-center justify-center">
-            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(26px,8.5vw,52px)]">
+            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(24px,7.5vw,48px)]">
               <span className="text-[#141414]">URBAN</span>{' '}
               <span className="text-[#FF4D00]">TADKA</span>
             </span>
@@ -64,7 +64,7 @@ export default function Preloader() {
             aria-hidden="true"
             className="preloader-half preloader-half-right absolute inset-0 flex items-center justify-center"
           >
-            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(26px,8.5vw,52px)]">
+            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(24px,7.5vw,48px)]">
               <span className="text-[#141414]">URBAN</span>{' '}
               <span className="text-[#FF4D00]">TADKA</span>
             </span>
