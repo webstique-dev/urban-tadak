@@ -71,7 +71,7 @@ export default function BookTablePage() {
     <div className="bg-ivory">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           Reservations
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -87,7 +87,7 @@ export default function BookTablePage() {
           {/* Left Info Card */}
           <div className="lg:col-span-5 bg-white text-[#141414] rounded-3xl border border-black/10 p-7 sm:p-8 shadow-card space-y-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-3">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-3">
                 Opening Hours
               </p>
               <div className="flex items-start gap-2.5 text-sm text-[#555555]">
@@ -175,7 +175,7 @@ export default function BookTablePage() {
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141414]/25 bg-transparent px-6 py-3 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-[#141414] transition-all duration-200 hover:border-[#FF4D00] hover:bg-[#FF4D00] hover:text-black"
+                    className="btn-outline"
                   >
                     Modify Reservation
                   </button>
@@ -196,7 +196,7 @@ export default function BookTablePage() {
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.name && <p className="text-xs text-red-700 mt-1">{errors.name}</p>}
                 </div>
@@ -215,7 +215,7 @@ export default function BookTablePage() {
                       type="tel"
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                     />
                     {errors.phone && <p className="text-xs text-red-700 mt-1">{errors.phone}</p>}
                   </div>
@@ -233,7 +233,7 @@ export default function BookTablePage() {
                       type="email"
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                     />
                     {errors.email && <p className="text-xs text-red-700 mt-1">{errors.email}</p>}
                   </div>
@@ -253,7 +253,7 @@ export default function BookTablePage() {
                       type="date"
                       value={form.date}
                       onChange={(e) => setForm({ ...form, date: e.target.value })}
-                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                      className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                     />
                     {errors.date && <p className="text-xs text-red-700 mt-1">{errors.date}</p>}
                   </div>
@@ -296,7 +296,7 @@ export default function BookTablePage() {
                     max="40"
                     value={form.people}
                     onChange={(e) => setForm({ ...form, people: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.people && <p className="text-xs text-red-700 mt-1">{errors.people}</p>}
                 </div>
@@ -315,7 +315,7 @@ export default function BookTablePage() {
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     placeholder="Special occasion, dietary notes, or seating preference..."
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                 </div>
 

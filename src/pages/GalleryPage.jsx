@@ -17,7 +17,7 @@ export default function GalleryPage() {
     <div className="bg-ivory min-h-[75vh]">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           Visual Atmosphere
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -58,7 +58,7 @@ export default function GalleryPage() {
               key={item.id}
               type="button"
               onClick={() => setLightboxIdx(idx)}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#4A3A31] border border-black/10 text-left shadow-card focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
+              className="relative aspect-[4/3] rounded-3xl overflow-hidden bg-[#FFF4E6] border border-[#141414]/10 text-left shadow-card focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
             >
               <img
                 src={item.src}

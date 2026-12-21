@@ -43,7 +43,7 @@ export default function ContactPage() {
     <div className="bg-ivory">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           Visit &amp; Contact
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -60,7 +60,7 @@ export default function ContactPage() {
           <div className="bg-white text-[#141414] rounded-3xl border border-black/10 overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-center space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
                   Where
                 </p>
                 <a
@@ -75,7 +75,7 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
                   When
                 </p>
                 <div className="flex items-start gap-2.5 text-sm text-[#555555]">
@@ -92,7 +92,7 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
                   Phone
                 </p>
                 <div className="space-y-1.5 text-sm text-[#555555]">
@@ -125,7 +125,7 @@ export default function ContactPage() {
                 </a>
                 <Link
                   to="/book-table"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141414]/25 bg-transparent px-6 py-3 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-[#141414] transition-all duration-200 hover:border-[#FF4D00] hover:bg-[#FF4D00] hover:text-black"
+                  className="btn-outline"
                 >
                   Book A Table
                 </Link>
@@ -194,7 +194,7 @@ export default function ContactPage() {
                         type="text"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                       />
                       {errors.name && <p className="text-xs text-red-700 mt-1">{errors.name}</p>}
                     </div>
@@ -212,7 +212,7 @@ export default function ContactPage() {
                         type="tel"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                       />
                     </div>
 
@@ -229,7 +229,7 @@ export default function ContactPage() {
                         type="email"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                       />
                       {errors.email && <p className="text-xs text-red-700 mt-1">{errors.email}</p>}
                     </div>
@@ -247,7 +247,7 @@ export default function ContactPage() {
                         rows="4"
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                        className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                       />
                       {errors.message && (
                         <p className="text-xs text-red-700 mt-1">{errors.message}</p>

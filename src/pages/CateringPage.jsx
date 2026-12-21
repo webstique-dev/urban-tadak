@@ -51,7 +51,7 @@ export default function CateringPage() {
     <div className="bg-ivory">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           Events &amp; Celebrations
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -70,7 +70,7 @@ export default function CateringPage() {
           <Reveal>
             <div className="bg-white text-[#141414] rounded-3xl border border-black/10 overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
                   Catering Services
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414] mb-4">
@@ -115,7 +115,7 @@ export default function CateringPage() {
               </div>
 
               <div className="lg:col-span-6 order-1 lg:order-2 p-8 sm:p-12 flex flex-col justify-center">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
                   Private Parties
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414] mb-4">
@@ -142,10 +142,10 @@ export default function CateringPage() {
       </section>
 
       {/* Enquiry Form */}
-      <section ref={formRef} className="py-16 bg-cream border-t border-ink/10">
+      <section ref={formRef} className="py-16 bg-[#FFF4E6] border-t border-[#FF4D00]/15">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark mb-2">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
               Plan Your Event
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414]">
@@ -192,7 +192,7 @@ export default function CateringPage() {
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.name && <p className="text-xs text-red-700 mt-1">{errors.name}</p>}
                 </div>
@@ -205,7 +205,7 @@ export default function CateringPage() {
                     type="tel"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.phone && <p className="text-xs text-red-700 mt-1">{errors.phone}</p>}
                 </div>
@@ -220,7 +220,7 @@ export default function CateringPage() {
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.email && <p className="text-xs text-red-700 mt-1">{errors.email}</p>}
                 </div>
@@ -251,7 +251,7 @@ export default function CateringPage() {
                     type="date"
                     value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                   {errors.date && <p className="text-xs text-red-700 mt-1">{errors.date}</p>}
                 </div>
@@ -265,7 +265,7 @@ export default function CateringPage() {
                     min="5"
                     value={form.guests}
                     onChange={(e) => setForm({ ...form, guests: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                   />
                 </div>
               </div>
@@ -279,7 +279,7 @@ export default function CateringPage() {
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   placeholder="Tell us about vegetarian/non-vegetarian preferences, venue, or timing..."
-                  className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:dark] focus:outline-none focus:border-[#FF4D00]"
+                  className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
                 />
               </div>
 

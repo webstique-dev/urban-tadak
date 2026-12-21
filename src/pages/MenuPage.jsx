@@ -70,7 +70,7 @@ export default function MenuPage() {
     <div className="bg-ivory min-h-screen">
       {/* Menu Header */}
       <section className="pt-14 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           Urban Tadka • 城市塔德卡
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -99,7 +99,7 @@ export default function MenuPage() {
       </section>
 
       {/* Filter & Search Bar */}
-      <section className="sticky top-[92px] sm:top-[108px] z-30 bg-ivory/95 backdrop-blur-md border-b border-ink/10">
+      <section className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#141414]/10">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             {/* Search */}

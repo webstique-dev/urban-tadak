@@ -15,13 +15,16 @@ const EXPLORE_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0B0C0E] text-white/85 pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-white/10">
+    <footer className="bg-[#FFF4E6] text-[#141414] pt-14 sm:pt-20 pb-0 overflow-hidden border-t border-[#FF4D00]/20">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Top 3-Column Layout */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-8 items-start">
           {/* Left Column: Navigation Links */}
           <nav aria-label="Footer navigation" className="text-center sm:text-left">
-            <ul className="space-y-2.5 text-sm text-white/75">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#FF4D00] mb-4">
+              Explore
+            </p>
+            <ul className="space-y-2.5 text-sm font-medium text-[#141414]/80">
               {EXPLORE_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
@@ -37,9 +40,11 @@ export default function Footer() {
 
           {/* Center Column: Follow us, Email, Phone & Social Icons */}
           <div className="text-center space-y-4">
-            <p className="text-sm font-medium text-white">Follow us</p>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#FF4D00]">
+              Follow us
+            </p>
 
-            <div className="space-y-1 text-xs sm:text-sm text-white/70">
+            <div className="space-y-1 text-xs sm:text-sm text-[#555555]">
               <a
                 href={RESTAURANT_INFO.emailHref}
                 className="block hover:text-[#FF4D00] transition-colors break-all"
@@ -66,7 +71,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="w-9 h-9 rounded-lg bg-white/10 text-white flex items-center justify-center hover:bg-[#FF4D00] transition-colors"
+                className="w-9 h-9 rounded-lg bg-white text-[#141414] border border-[#141414]/10 shadow-sm flex items-center justify-center hover:bg-[#FF4D00] hover:text-white hover:border-[#FF4D00] transition-colors"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -75,7 +80,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="w-9 h-9 rounded-lg bg-white/10 text-white flex items-center justify-center hover:bg-[#FF4D00] transition-colors"
+                className="w-9 h-9 rounded-lg bg-white text-[#141414] border border-[#141414]/10 shadow-sm flex items-center justify-center hover:bg-[#FF4D00] hover:text-white hover:border-[#FF4D00] transition-colors"
               >
                 <Facebook className="w-4 h-4" />
               </a>
@@ -84,7 +89,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube"
-                className="w-9 h-9 rounded-lg bg-white/10 text-white flex items-center justify-center hover:bg-[#FF4D00] transition-colors"
+                className="w-9 h-9 rounded-lg bg-white text-[#141414] border border-[#141414]/10 shadow-sm flex items-center justify-center hover:bg-[#FF4D00] hover:text-white hover:border-[#FF4D00] transition-colors"
               >
                 <Youtube className="w-4 h-4" />
               </a>
@@ -93,7 +98,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
-                className="w-9 h-9 rounded-lg bg-white/10 text-white flex items-center justify-center hover:bg-[#4E9F3D] transition-colors"
+                className="w-9 h-9 rounded-lg bg-white text-[#141414] border border-[#141414]/10 shadow-sm flex items-center justify-center hover:bg-[#4E9F3D] hover:text-white hover:border-[#4E9F3D] transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4" />
               </a>
@@ -102,16 +107,18 @@ export default function Footer() {
 
           {/* Right Column: Address & Opening Hours */}
           <div className="text-center sm:text-right space-y-4">
-            <p className="text-sm font-medium text-white">Address</p>
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#FF4D00]">
+              Address
+            </p>
             <a
               href={RESTAURANT_INFO.mapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="block text-xs sm:text-sm text-white/70 hover:text-[#FF4D00] transition-colors leading-relaxed max-w-xs mx-auto sm:ml-auto sm:mr-0"
+              className="block text-xs sm:text-sm text-[#555555] hover:text-[#FF4D00] transition-colors leading-relaxed max-w-xs mx-auto sm:ml-auto sm:mr-0"
             >
               {RESTAURANT_INFO.address}
             </a>
-            <div className="text-xs text-white/55 space-y-0.5">
+            <div className="text-xs text-[#555555]/90 space-y-0.5">
               <p>Lunch: {RESTAURANT_INFO.hours.lunch}</p>
               <p>Dinner: {RESTAURANT_INFO.hours.dinner}</p>
             </div>
@@ -119,13 +126,13 @@ export default function Footer() {
         </div>
 
         {/* Middle Copyright & Meta Row */}
-        <div className="mt-14 sm:mt-16 pb-8 sm:pb-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60 text-center">
+        <div className="mt-14 sm:mt-16 pt-6 pb-8 sm:pb-10 border-t border-[#FF4D00]/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#555555] text-center">
           <p>
             © 2026 {RESTAURANT_INFO.name} | {RESTAURANT_INFO.chineseName} Restaurant. All Rights
             Reserved.
           </p>
           <p>Prices in HKD &bull; 10% Service Charge additional</p>
-          <Link to="/contact" className="hover:text-[#FF4D00] transition-colors">
+          <Link to="/contact" className="hover:text-[#FF4D00] transition-colors font-medium">
             Tsim Sha Tsui, Hong Kong
           </Link>
         </div>
@@ -138,7 +145,7 @@ export default function Footer() {
           alt="Urban Tadka"
           className="w-10 h-10 sm:w-20 sm:h-20 lg:w-28 lg:h-28 rounded-full object-contain shrink-0"
         />
-        <span className="font-display text-[11.5vw] sm:text-[10.5vw] xl:text-[138px] font-extrabold leading-[0.84] tracking-tight text-white uppercase whitespace-nowrap">
+        <span className="font-display text-[11.5vw] sm:text-[10.5vw] xl:text-[138px] font-extrabold leading-[0.84] tracking-tight text-[#141414] uppercase whitespace-nowrap">
           URBAN TADKA
         </span>
       </div>

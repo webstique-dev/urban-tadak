@@ -9,7 +9,7 @@ export default function AboutPage() {
     <div className="bg-ivory">
       {/* Page Hero */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#FF4D00] mb-2">
+        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
           About Us • 關於我們
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
@@ -35,7 +35,7 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-saffron-dark">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00]">
                 Our Story
               </p>
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
@@ -79,12 +79,12 @@ export default function AboutPage() {
       </section>
 
       {/* Four Pillars */}
-      <section className="py-14 bg-cream border-y border-ink/10">
+      <section className="py-14 bg-[#FFF4E6] border-y border-[#FF4D00]/15">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {PILLARS.map((pillar, idx) => (
               <Reveal key={pillar.title} delay={idx * 60}>
-                <div className="bg-white text-[#141414] rounded-2xl border border-black/10 p-6 text-center shadow-card h-full flex flex-col items-center">
+                <div className="bg-white text-[#141414] rounded-3xl border border-[#141414]/10 p-6 text-center shadow-card h-full flex flex-col items-center">
                   <img
                     src={pillar.icon}
                     alt=""

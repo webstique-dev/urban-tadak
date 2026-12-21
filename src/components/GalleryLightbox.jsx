@@ -25,7 +25,7 @@ export default function GalleryLightbox({ items, activeIndex, onClose, onSelect 
       onClick={onClose}
     >
       <div
-        className="relative max-w-4xl w-full rounded-2xl bg-[#0D0D0D] border border-white/15 text-white overflow-hidden shadow-2xl"
+        className="relative max-w-4xl w-full rounded-3xl bg-white border border-[#141414]/10 text-[#141414] overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -61,15 +61,15 @@ export default function GalleryLightbox({ items, activeIndex, onClose, onSelect 
           </button>
         </div>
 
-        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-maroon-deep">
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#FFF4E6] border-t border-[#FF4D00]/15">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-saffron-light">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF4D00]">
               {current.category}
             </p>
-            <h3 className="font-display text-lg font-bold text-white">{current.title}</h3>
-            <p className="text-xs text-white/75 mt-0.5">{current.caption}</p>
+            <h3 className="font-display text-lg font-bold text-[#141414]">{current.title}</h3>
+            <p className="text-xs text-[#555555] mt-0.5">{current.caption}</p>
           </div>
-          <span className="text-xs font-medium text-white/65">
+          <span className="font-mono text-xs font-bold text-[#555555]">
             {activeIndex + 1} / {items.length}
           </span>
         </div>
