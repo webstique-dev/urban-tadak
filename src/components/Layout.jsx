@@ -12,7 +12,7 @@ export default function Layout({ children }) {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-ivory text-ink">
+    <div className="min-h-screen flex flex-col bg-white text-[#141414]">
       <Navbar />
       <main className="flex-1 pt-16 sm:pt-20">{children}</main>
       <Footer />

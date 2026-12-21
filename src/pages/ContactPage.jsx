@@ -40,7 +40,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-ivory">
+    <div className="bg-white">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
@@ -55,7 +55,7 @@ export default function ContactPage() {
       </section>
 
       {/* Location + Dining Room */}
-      <section className="py-14 sm:py-16">
+      <section className="bg-white py-14 sm:py-16">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="bg-white text-[#141414] rounded-3xl border border-black/10 overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-center space-y-6">

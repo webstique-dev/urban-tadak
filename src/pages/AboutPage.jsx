@@ -6,7 +6,7 @@ import Reveal from '../components/Reveal';
 
 export default function AboutPage() {
   return (
-    <div className="bg-ivory">
+    <div className="bg-white">
       {/* Page Hero */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
@@ -21,7 +21,7 @@ export default function AboutPage() {
       </section>
 
       {/* Split Story Section */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             <div className="lg:col-span-6 relative flex justify-center">
@@ -104,7 +104,7 @@ export default function AboutPage() {
       </section>
 
       {/* Culinary Team Banner */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="relative rounded-3xl overflow-hidden h-[360px] sm:h-[480px] shadow-card-hover">
             <img

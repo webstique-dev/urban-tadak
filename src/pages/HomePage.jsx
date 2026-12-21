@@ -53,7 +53,7 @@ export default function HomePage() {
   const activeTestimonial = TESTIMONIALS[testimonialIdx];
 
   return (
-    <div className="bg-ivory overflow-x-hidden">
+    <div className="bg-white overflow-x-hidden">
       {/* 1. Minimal Full-Width Video Hero */}
       <VideoHeroSection />
 

@@ -14,7 +14,7 @@ export default function GalleryPage() {
   }, [selectedCategory]);
 
   return (
-    <div className="bg-ivory min-h-[75vh]">
+    <div className="bg-white min-h-[75vh]">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
@@ -29,7 +29,7 @@ export default function GalleryPage() {
         </p>
       </section>
 
-      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+      <div className="bg-white max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
           {CATEGORIES.map((cat) => (

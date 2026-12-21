@@ -67,7 +67,7 @@ export default function MenuPage() {
   const totalVisible = filteredCategories.reduce((acc, cat) => acc + cat.items.length, 0);
 
   return (
-    <div className="bg-ivory min-h-screen">
+    <div className="bg-white min-h-screen">
       {/* Menu Header */}
       <section className="pt-14 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
@@ -173,7 +173,7 @@ export default function MenuPage() {
       </section>
 
       {/* Menu Content */}
-      <section className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+      <section className="bg-white max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
         <div className="flex flex-col items-center justify-center gap-2 text-center text-xs font-mono text-muted mb-8">
           <span>Showing {totalVisible} dishes</span>
           {(selectedCategory !== 'all' || dietaryFilter !== 'all' || query) && (

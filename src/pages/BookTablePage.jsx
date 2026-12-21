@@ -68,7 +68,7 @@ export default function BookTablePage() {
   )}`;
 
   return (
-    <div className="bg-ivory">
+    <div className="bg-white">
       {/* Header */}
       <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
         <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
