@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
+import Preloader from './components/Preloader';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import AboutPage from './pages/AboutPage';
@@ -11,6 +12,7 @@ import BookTablePage from './pages/BookTablePage';
 export default function App() {
   return (
     <BrowserRouter>
+      <Preloader />
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />

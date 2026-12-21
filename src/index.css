@@ -151,3 +151,136 @@
   width: max-content;
   animation: marquee-reverse 28s linear infinite;
 }
+
+/* Split-screen preloader choreography */
+@keyframes preloaderLogoIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes preloaderRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes preloaderProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes preloaderSplitLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-64px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes preloaderSplitRight {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(64px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes preloaderContentOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes preloaderOpenLeft {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes preloaderOpenRight {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.preloader-logo {
+  animation: preloaderLogoIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.preloader-eyebrow {
+  animation: preloaderRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  will-change: transform, opacity;
+}
+
+.preloader-name-area {
+  animation: preloaderRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  will-change: transform, opacity;
+}
+
+.preloader-progress-bar {
+  animation: preloaderProgress 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  will-change: transform;
+}
+
+.preloader-half-left {
+  clip-path: inset(0 50% 0 0);
+  animation: preloaderSplitLeft 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
+  will-change: transform, opacity;
+}
+
+.preloader-half-right {
+  clip-path: inset(0 0 0 50%);
+  animation: preloaderSplitRight 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
+  will-change: transform, opacity;
+}
+
+.preloader-content {
+  animation: preloaderContentOut 0.35s ease 1.6s forwards;
+  will-change: opacity;
+}
+
+.preloader-panel-left {
+  animation: preloaderOpenLeft 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.75s forwards;
+  will-change: transform;
+}
+
+.preloader-panel-right {
+  animation: preloaderOpenRight 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.75s forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-logo,
+  .preloader-eyebrow,
+  .preloader-name-area,
+  .preloader-progress-bar,
+  .preloader-half-left,
+  .preloader-half-right,
+  .preloader-content,
+  .preloader-panel-left,
+  .preloader-panel-right {
+    animation: none !important;
+  }
+}
