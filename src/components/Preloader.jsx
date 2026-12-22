@@ -1,84 +1,128 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+// A short branded intro on first load. It waits for the brand font and the window's
+// load event, never less than MIN_MS and never more than MAX_MS, so a slow network
+// can't hold the page hostage. Repeat visits in the same tab session get a shorter one.
+//
+// On exit the medallion flies from the centre of the screen into the header logo's
+// exact place while the dark panel lifts away, so the two logos become one.
+const MIN_MS = 1300;
+const MIN_REPEAT_MS = 450;
+const MAX_MS = 2600;
+const FLIGHT_MS = 1050;
+
+const LOGO = '/assets/opt/brand-logo-320.webp';
+
+function headerLogo() {
+  return document.querySelector('header a[href="/"] img');
+}
 
 export default function Preloader() {
-  const [visible, setVisible] = useState(true);
+  const [phase, setPhase] = useState('loading');
+  const logoRef = useRef(null);
+  const flyRef = useRef(null);
+  const [repeat] = useState(() => {
+    try {
+      return sessionStorage.getItem('ut-intro-seen') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const announce = () => {
+      window.__utPreloaderDone = true;
+      window.dispatchEvent(new Event('ut:preloader-done'));
+    };
 
-    if (prefersReduced) {
-      const quickTimer = window.setTimeout(() => setVisible(false), 150);
-      return () => window.clearTimeout(quickTimer);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      announce();
+      setPhase('done');
+      return undefined;
     }
 
-    const doneTimer = window.setTimeout(() => setVisible(false), 2550);
-    return () => window.clearTimeout(doneTimer);
-  }, []);
+    let cancelled = false;
+    const timers = [];
+    const wait = (ms) => new Promise((resolve) => timers.push(window.setTimeout(resolve, ms)));
+    const loaded = new Promise((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', resolve, { once: true });
+    });
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
 
-  if (!visible) return null;
+    Promise.race([Promise.all([loaded, fonts, wait(repeat ? MIN_REPEAT_MS : MIN_MS)]), wait(MAX_MS)]).then(() => {
+      if (cancelled) return;
+      try {
+        sessionStorage.setItem('ut-intro-seen', '1');
+      } catch {
+        /* storage unavailable */
+      }
+      fly();
+      setPhase('leaving');
+      // The page starts its own entrance while the panel is still lifting
+      timers.push(window.setTimeout(announce, 300));
+      timers.push(window.setTimeout(() => setPhase('done'), FLIGHT_MS + 60));
+    });
+
+    // Move a detached copy of the medallion (outside the panel, so the lifting panel
+    // can't clip it) from its centred spot to the header logo, then hand over.
+    function fly() {
+      const from = logoRef.current?.getBoundingClientRect();
+      const target = headerLogo();
+      const el = flyRef.current;
+      if (!from || !target || !el) return;
+      const to = target.getBoundingClientRect();
+      if (!to.width) return;
+      Object.assign(el.style, {
+        left: `${from.left}px`,
+        top: `${from.top}px`,
+        width: `${from.width}px`,
+        visibility: 'visible',
+      });
+      logoRef.current.style.visibility = 'hidden';
+      target.style.opacity = '0';
+      const anim = el.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(1)' },
+          { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})` },
+        ],
+        { duration: FLIGHT_MS, easing: 'cubic-bezier(0.83, 0, 0.17, 1)', fill: 'forwards' }
+      );
+      const handOver = () => {
+        target.style.opacity = '';
+      };
+      anim.onfinish = handOver;
+      anim.oncancel = handOver;
+    }
+
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => window.clearTimeout(t));
+      const target = headerLogo();
+      if (target) target.style.opacity = '';
+    };
+  }, [repeat]);
+
+  if (phase === 'done') return null;
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label="Loading Urban Tadka"
-      className="preloader-root fixed inset-0 z-[9999] pointer-events-none select-none overflow-hidden"
-    >
-      {/* Left & Right Split Curtain Panels */}
-      <div className="preloader-panel preloader-panel-left absolute top-0 left-0 w-1/2 h-full bg-[#FFF4E6] border-r border-[#FF4D00]/15" />
-      <div className="preloader-panel preloader-panel-right absolute top-0 right-0 w-1/2 h-full bg-[#FFF4E6] border-l border-[#FF4D00]/15" />
-
-      {/* Center Content Layer */}
-      <div className="preloader-content relative z-10 w-full h-full flex flex-col items-center justify-center px-4">
-        {/* Soft Saffron Ambient Glow */}
-        <div
-          aria-hidden="true"
-          className="absolute w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-[#FF4D00]/10 blur-[100px] pointer-events-none"
-        />
-
-        {/* Brand Medallion Logo */}
-        <div className="preloader-logo relative">
-          <img
-            src="/assets/brand/urban-tadka-logo.png"
-            alt="Urban Tadka | 城市塔德卡"
-            className="w-24 h-24 sm:w-32 sm:h-32 lg:w-36 lg:h-36 rounded-full object-contain bg-white p-1.5 shadow-card-hover ring-2 ring-[#FF4D00]/35"
-          />
-        </div>
-
-        {/* Eyebrow */}
-        <p className="preloader-eyebrow mt-5 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] text-center">
-          城市塔德卡 • Tsim Sha Tsui
-        </p>
-
-        {/* Split-Center Brand Name */}
-        <div className="preloader-name-area relative mt-3 h-12 sm:h-16 w-[min(94vw,640px)]">
-          <div className="preloader-half preloader-half-left absolute inset-0 flex items-center justify-center">
-            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(24px,7.5vw,48px)]">
-              <span className="text-[#141414]">URBAN</span>{' '}
-              <span className="text-[#FF4D00]">TADKA</span>
-            </span>
-          </div>
-          <div
-            aria-hidden="true"
-            className="preloader-half preloader-half-right absolute inset-0 flex items-center justify-center"
-          >
-            <span className="font-display font-extrabold uppercase tracking-tight leading-none whitespace-nowrap text-[clamp(24px,7.5vw,48px)]">
-              <span className="text-[#141414]">URBAN</span>{' '}
-              <span className="text-[#FF4D00]">TADKA</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Minimal Progress Line */}
-        <div
-          aria-hidden="true"
-          className="preloader-progress-track mt-4 w-36 sm:w-48 h-[2px] rounded-full bg-[#FF4D00]/15 overflow-hidden"
-        >
-          <div className="preloader-progress-bar h-full w-full bg-[#FF4D00] origin-left" />
+    <>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Loading Urban Tadka"
+        className={`utp ${phase === 'leaving' ? 'is-leaving' : ''}`}
+        style={{ '--utp-duration': repeat ? '0.5s' : '1.3s' }}
+      >
+        <div className="utp-inner">
+          <img ref={logoRef} className="utp-logo" src={LOGO} alt="" width="320" height="303" fetchpriority="high" />
+          <p className="utp-name">
+            Urban Tadka <span>·</span> 城市塔德卡
+          </p>
+          <div className="utp-rule" aria-hidden="true" />
         </div>
       </div>
-    </div>
+      <img ref={flyRef} className="utp-fly" src={LOGO} alt="" width="320" height="303" aria-hidden="true" />
+    </>
   );
 }

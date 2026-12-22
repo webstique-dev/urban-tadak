@@ -6,6 +6,7 @@ import WhatsAppButton from './WhatsAppButton';
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
+  const isHome = pathname === '/';
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -14,7 +15,10 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#141414]">
       <Navbar />
-      <main className="flex-1 pt-16 sm:pt-20">{children}</main>
+      {/* The homepage hero sits under the transparent header, so it needs no top offset */}
+      <main id="main-content" className={`flex-1 ${isHome ? '' : 'pt-[4.5rem] sm:pt-[5.25rem] lg:pt-[5.75rem]'}`}>
+        {children}
+      </main>
       <Footer />
       <WhatsAppButton />
     </div>

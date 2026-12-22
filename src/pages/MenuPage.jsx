@@ -3,6 +3,8 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Search, X, ChevronDown } from 'lucide-react';
 import { MENU_CATEGORIES, MENU_META } from '../data/menuData';
 import MenuItemCard from '../components/MenuItemCard';
+import UtPage from '../components/page/UtPage';
+import PageHero from '../components/page/PageHero';
 
 const DIETARY_FILTERS = [
   { id: 'all', label: 'All Dishes' },
@@ -66,168 +68,135 @@ export default function MenuPage() {
 
   const totalVisible = filteredCategories.reduce((acc, cat) => acc + cat.items.length, 0);
 
+  const resetAll = () => {
+    handleCategoryChange('all');
+    setDietaryFilter('all');
+    setQuery('');
+  };
+
   return (
-    <div className="bg-white min-h-screen">
-      {/* Menu Header */}
-      <section className="pt-14 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
-          Urban Tadka • 城市塔德卡
-        </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
-          RESTAURANT MENU • 菜單
-        </h1>
-        <p className="text-sm sm:text-base text-[#555555] mt-3 max-w-xl mx-auto">
-          Authentic Indian Cuisine &amp; Tandoori Specialities
-        </p>
-        <p className="text-xs font-semibold text-[#D94100] mt-1.5">
-          {MENU_META.serviceChargeNote}
-        </p>
-
-        {/* Legend with transparent PNG icons */}
-        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-6 px-6 py-2.5 rounded-full bg-white border border-[#FF4D00]/20 shadow-sm">
+    <UtPage className="min-h-screen">
+      <PageHero
+        kicker="Urban Tadka · 城市塔德卡"
+        title={
+          <>
+            Restaurant <span className="text-ut-clay">menu</span>
+          </>
+        }
+        chinese="菜單"
+        lead="Authentic Indian Cuisine & Tandoori Specialities"
+      >
+        <p className="text-[0.95rem] font-semibold text-ut-turmeric">{MENU_META.serviceChargeNote}</p>
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
           {MENU_META.legend.map((entry) => (
-            <div key={entry.key} className="flex items-center gap-2 text-xs font-medium text-[#141414]">
-              <img
-                src={entry.icon}
-                alt=""
-                className="w-4 h-4 object-contain"
-              />
-              <span>{entry.label}</span>
-            </div>
+            <li key={entry.key} className="flex items-center gap-2 text-[0.92rem] text-ut-paper/80">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-ut-paper">
+                <img src={entry.icon} alt="" width="14" height="14" className="h-3.5 w-3.5 object-contain" />
+              </span>
+              {entry.label}
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
+      </PageHero>
 
-      {/* Filter & Search Bar */}
-      <section className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#141414]/10">
-        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between gap-2.5 sm:gap-3">
-            {/* Search */}
-            <div className="relative w-full sm:col-span-2 lg:flex-1 lg:max-w-sm min-w-0">
-              <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Filter & search bar */}
+      <section className="sticky top-[4.5rem] sm:top-[5.25rem] lg:top-[5.75rem] z-30 bg-ut-paper/95 backdrop-blur-md border-b border-ut-ink/10">
+        <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10 py-3">
+          <div className="grid grid-cols-2 lg:flex lg:items-center gap-2.5 sm:gap-3">
+            <div className="relative col-span-2 lg:flex-1 lg:max-w-md min-w-0">
+              <Search className="w-4 h-4 text-ut-smoke absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="text"
+                type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search dishes, paneer, tandoori..."
                 aria-label="Search menu dishes"
-                className="w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] placeholder:text-[#737373] pl-10 pr-9 py-2.5 text-sm focus:outline-none focus:border-[#FF4D00]"
+                className="ut-input !min-h-[2.75rem] !pl-10 !pr-9"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ut-smoke hover:text-ut-ink"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {/* Dropdown Filters */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 sm:col-span-2 lg:flex lg:items-center gap-2.5 sm:gap-3 min-w-0">
-              {/* Category Dropdown */}
-              <div className="relative w-full lg:w-60 min-w-0">
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => handleCategoryChange(e.target.value)}
-                  aria-label="Filter by category"
-                  className="appearance-none w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] font-mono text-xs font-bold uppercase tracking-wider pl-4 pr-10 py-2.5 [color-scheme:light] focus:outline-none focus:border-[#FF4D00] cursor-pointer truncate"
-                >
-                  <option value="all">All Categories</option>
-                  {MENU_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.title}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="w-4 h-4 text-[#FF4D00] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
-                />
-              </div>
+            <div className="relative min-w-0 lg:w-60">
+              <select
+                value={selectedCategory}
+                onChange={(e) => handleCategoryChange(e.target.value)}
+                aria-label="Filter by category"
+                className="ut-input !min-h-[2.75rem] truncate"
+              >
+                <option value="all">All categories</option>
+                {MENU_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.title}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="w-4 h-4 text-ut-clay pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+            </div>
 
-              {/* Dietary Dropdown */}
-              <div className="relative w-full lg:w-48 min-w-0">
-                <select
-                  value={dietaryFilter}
-                  onChange={(e) => setDietaryFilter(e.target.value)}
-                  aria-label="Filter by dietary preference"
-                  className="appearance-none w-full rounded-full bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] font-mono text-xs font-bold uppercase tracking-wider pl-4 pr-10 py-2.5 [color-scheme:light] focus:outline-none focus:border-[#FF4D00] cursor-pointer truncate"
-                >
-                  {DIETARY_FILTERS.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="w-4 h-4 text-[#FF4D00] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
-                />
-              </div>
+            <div className="relative min-w-0 lg:w-52">
+              <select
+                value={dietaryFilter}
+                onChange={(e) => setDietaryFilter(e.target.value)}
+                aria-label="Filter by dietary preference"
+                className="ut-input !min-h-[2.75rem] truncate"
+              >
+                {DIETARY_FILTERS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="w-4 h-4 text-ut-clay pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Menu Content */}
-      <section className="bg-white max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
-        <div className="flex flex-col items-center justify-center gap-2 text-center text-xs font-mono text-muted mb-8">
+      {/* Menu content */}
+      <section className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-10 text-[0.92rem] text-ut-smoke" aria-live="polite">
           <span>Showing {totalVisible} dishes</span>
           {(selectedCategory !== 'all' || dietaryFilter !== 'all' || query) && (
-            <button
-              type="button"
-              onClick={() => {
-                handleCategoryChange('all');
-                setDietaryFilter('all');
-                setQuery('');
-              }}
-              className="underline text-[#FF4D00] hover:text-[#FF6A2B]"
-            >
+            <button type="button" onClick={resetAll} className="ut-link text-ut-clay font-semibold">
               Reset all filters
             </button>
           )}
         </div>
 
         {filteredCategories.length === 0 ? (
-          <div className="text-center py-16 bg-[#FFF4E6] rounded-2xl border border-[#FF4D00]/20">
-            <p className="font-display text-xl font-bold text-ink mb-2">
-              No dishes match your filter
-            </p>
-            <p className="text-sm text-muted mb-5">
-              Try clearing your search or switching dietary filters.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                handleCategoryChange('all');
-                setDietaryFilter('all');
-                setQuery('');
-              }}
-              className="btn-primary"
-            >
-              Show Full Menu
+          <div className="py-20 text-center border-y border-ut-ink/10">
+            <p className="font-serif text-[1.8rem] font-bold">No dishes match your filter</p>
+            <p className="mt-2 text-ut-smoke">Try clearing your search or switching dietary filters.</p>
+            <button type="button" onClick={resetAll} className="ut-btn ut-btn-clay mt-7">
+              <span>Show full menu</span>
             </button>
           </div>
         ) : (
-          <div className="space-y-14">
+          <div className="space-y-20 sm:space-y-24">
             {filteredCategories.map((category) => (
-              <section key={category.id} id={category.id}>
-                <div className="flex flex-col items-center text-center gap-2 pb-5 mb-8 border-b-2 border-[#FF4D00]/60">
-                  <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-[#141414]">
-                    {category.title}
-                  </h2>
-                  <p className="font-mono text-sm font-bold text-[#FF4D00]">
-                    {category.chinese}
-                  </p>
-                  <span className="rounded-full bg-[#FFF4E6] border border-[#FF4D00]/25 px-3.5 py-1 text-xs font-mono font-semibold text-[#141414]">
-                    {category.items.length} {category.items.length === 1 ? 'Item' : 'Items'}
+              <section key={category.id} id={category.id} aria-labelledby={`cat-${category.id}`} className="scroll-mt-48">
+                <header className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-ut-ink/15 pb-5">
+                  <div>
+                    <h2 id={`cat-${category.id}`} className="text-[clamp(2rem,5vw,3.2rem)]">
+                      {category.title}
+                    </h2>
+                    <p className="mt-1 tracking-[0.25em] text-ut-clay">{category.chinese}</p>
+                  </div>
+                  <span className="text-[0.9rem] text-ut-smoke">
+                    {category.items.length} {category.items.length === 1 ? 'dish' : 'dishes'}
                   </span>
-                </div>
+                </header>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-12">
                   {category.items.map((item) => (
                     <MenuItemCard key={item.id} item={item} />
                   ))}
@@ -236,20 +205,22 @@ export default function MenuPage() {
             ))}
           </div>
         )}
+      </section>
 
-        {/* Bottom CTA */}
-        <div className="mt-16 rounded-3xl bg-[#FFF4E6] border border-[#FF4D00]/20 text-[#141414] p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+      {/* Closing call to action */}
+      <section className="bg-ut-ink text-ut-paper">
+        <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10 py-16 sm:py-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div>
-            <h3 className="font-display text-2xl font-bold">
+            <h3 data-split className="text-[clamp(2rem,5vw,3.4rem)] max-w-[18ch]">
               Ready to dine with us in Tsim Sha Tsui?
             </h3>
-            <p className="text-sm text-[#555555] mt-1">{MENU_META.serviceChargeNote}</p>
+            <p className="mt-3 text-ut-paper/70">{MENU_META.serviceChargeNote}</p>
           </div>
-          <Link to="/book-table" className="btn-primary shrink-0">
-            Book Your Table
+          <Link to="/book-table" className="ut-btn ut-btn-clay shrink-0">
+            <span>Book your table</span>
           </Link>
         </div>
       </section>
-    </div>
+    </UtPage>
   );
 }

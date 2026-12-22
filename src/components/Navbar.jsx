@@ -1,31 +1,89 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Phone } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import { RESTAURANT_INFO } from '../data/restaurant';
 import { MENU_CATEGORIES } from '../data/menuData';
+import { gsap, prefersReducedMotion } from '../lib/motion';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Menu', to: '/menu', hasDropdown: true },
   { label: 'About', to: '/about-us' },
-  { label: 'Catering', to: '/catering-parties' },
+  { label: 'Catering & Parties', to: '/catering-parties' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Contact', to: '/contact' },
-  { label: 'Book Table', to: '/book-table' },
 ];
 
 export default function Navbar() {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  // The homepage hero reports whether it is still behind the header
+  const [heroDark, setHeroDark] = useState(true);
+  const [hidden, setHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuDropdownOpen, setMenuDropdownOpen] = useState(false);
   const [drawerMenuExpanded, setDrawerMenuExpanded] = useState(false);
-  const dropdownRef = useRef(null);
-  const location = useLocation();
+  const overlayRef = useRef(null);
+  const toggleRef = useRef(null);
+  const tlRef = useRef(null);
 
+  // Close menus on route change
   useEffect(() => {
     setDrawerOpen(false);
     setMenuDropdownOpen(false);
   }, [location.pathname, location.search]);
+
+  // Solid background once the page scrolls; hide on scroll down, reveal on scroll up
+  useEffect(() => {
+    // Hide on scroll down / show on scroll up, but only after a deliberate movement:
+    // distance is accumulated per direction, so slow or smooth scrolling (a few pixels
+    // per frame) can't make the bar flip between states every frame.
+    const THRESHOLD = 40;
+    let lastY = window.scrollY;
+    let travel = 0;
+    let isHidden = false;
+    let isScrolled = window.scrollY > 24;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, window.scrollY);
+      const dy = y - lastY;
+      lastY = y;
+
+      const nextScrolled = y > 24;
+      if (nextScrolled !== isScrolled) {
+        isScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      if (dy !== 0) travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+      let nextHidden = isHidden;
+      if (y <= 480) nextHidden = false;
+      else if (travel > THRESHOLD) nextHidden = true;
+      else if (travel < -THRESHOLD) nextHidden = false;
+      if (nextHidden !== isHidden) {
+        isHidden = nextHidden;
+        setHidden(nextHidden);
+      }
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+    setScrolled(isScrolled);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onHero = (e) => setHeroDark(Boolean(e.detail));
+    window.addEventListener('ut:hero-dark', onHero);
+    return () => window.removeEventListener('ut:hero-dark', onHero);
+  }, []);
 
   useEffect(() => {
     const handleEscape = (e) => {
@@ -38,264 +96,319 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', handleEscape);
   }, []);
 
-  const pillLinkClass = (isActive) =>
-    `inline-flex items-center rounded-full px-2.5 xl:px-3.5 py-1.5 font-mono text-[11px] xl:text-[12px] leading-none tracking-wide transition-colors duration-200 whitespace-nowrap ${
-      isActive
-        ? 'bg-[#FF4D00] text-white font-bold shadow-sm'
-        : 'text-[#141414] hover:bg-[#FF4D00] hover:text-white'
-    }`;
+  // Lock page scroll while the mobile menu is open
+  useEffect(() => {
+    document.documentElement.style.overflow = drawerOpen ? 'hidden' : '';
+    return () => {
+      document.documentElement.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
+  // Mobile menu: circular reveal growing from the menu button, then staggered links
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return undefined;
+    const ctx = gsap.context(() => {
+      const reduced = prefersReducedMotion();
+      const tl = gsap.timeline({ paused: true });
+      tl.set(overlay, { visibility: 'visible' })
+        .fromTo(
+          overlay,
+          { clipPath: 'circle(0% at calc(100% - 2.6rem) 2.4rem)' },
+          {
+            clipPath: 'circle(150% at calc(100% - 2.6rem) 2.4rem)',
+            duration: reduced ? 0.01 : 0.9,
+            ease: 'expo.inOut',
+          }
+        )
+        .fromTo(
+          overlay.querySelectorAll('[data-menu-item]'),
+          { yPercent: 110 },
+          { yPercent: 0, duration: reduced ? 0.01 : 0.9, ease: 'expo.out', stagger: 0.05 },
+          reduced ? 0 : '-=0.45'
+        )
+        .fromTo(
+          overlay.querySelectorAll('[data-menu-meta]'),
+          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 1, y: 0, duration: reduced ? 0.01 : 0.6, ease: 'expo.out', stagger: 0.06 },
+          reduced ? 0 : '-=0.6'
+        );
+      tlRef.current = tl;
+    }, overlay);
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    const tl = tlRef.current;
+    if (!tl) return;
+    if (drawerOpen) {
+      tl.timeScale(1).play();
+      window.setTimeout(() => overlayRef.current?.querySelector('a')?.focus(), 400);
+    } else if (tl.progress() > 0) {
+      tl.timeScale(1.8).reverse();
+      toggleRef.current?.focus({ preventScroll: true });
+    }
+  }, [drawerOpen]);
+
+  // Over the homepage hero the bar is transparent with light text
+  const overHero = isHome && heroDark && !drawerOpen;
 
   return (
-    <>
-      <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#FF4D00]/20">
-      <div className="relative max-w-[1480px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-        {/* Left: Overlapping Circular Logo (50% inside header, 50% extending below) */}
-        <Link
-          to="/"
-          aria-label="Urban Tadka Home"
-          className="absolute left-3 sm:left-6 lg:left-8 bottom-0 translate-y-1/2 z-50 group"
-        >
-          <img
-            src="/assets/brand/urban-tadka-logo.png"
-            alt="Urban Tadka | 城市塔德卡"
-            className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-full object-contain bg-white p-0.5 shadow-card-hover ring-2 ring-[#FF4D00]/45 transition-transform duration-300 group-hover:scale-105"
-          />
-        </Link>
+    <div className="ut">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-ut-paper focus:text-ut-ink focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
 
-        {/* Left: Mobile/Tablet Brand Wordmark (offset for overlapping logo) */}
-        <div className="flex items-center min-w-0 pl-20 sm:pl-24 lg:pl-28">
-          <Link to="/" className="lg:hidden leading-tight min-w-0">
-            <span className="block font-display text-sm sm:text-base font-bold tracking-tight text-[#141414] truncate">
-              URBAN TADKA
-            </span>
-            <span className="block text-[10px] sm:text-xs font-medium text-[#FF4D00] tracking-widest">
-              {RESTAURANT_INFO.chineseName}
-            </span>
-          </Link>
-        </div>
-
-        {/* Center: Horizontally Centered Floating Pill Navigation */}
-        <nav
-          aria-label="Primary"
-          className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-[#FFF4E6] border border-[#FF4D00]/25 rounded-full p-1 shadow-card lg:absolute lg:left-1/2 lg:-translate-x-1/2"
-        >
-          <NavLink to="/" end className={({ isActive }) => pillLinkClass(isActive)}>
-            Home
-          </NavLink>
-
-          {/* Menu Hover Dropdown */}
-          <div
-            className="relative"
-            ref={dropdownRef}
-            onMouseEnter={() => setMenuDropdownOpen(true)}
-            onMouseLeave={() => setMenuDropdownOpen(false)}
+      <header
+        className={`fixed inset-x-0 top-0 z-[60] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          hidden && !drawerOpen ? '-translate-y-full' : 'translate-y-0'
+        } ${
+          drawerOpen
+            ? 'bg-transparent text-ut-paper'
+            : overHero
+              ? 'bg-transparent text-ut-paper'
+              : 'bg-ut-paper/90 backdrop-blur-md text-ut-ink shadow-[0_1px_0_rgba(27,20,17,0.12)]'
+        }`}
+      >
+        <div className="mx-auto max-w-[1600px] h-[4.5rem] sm:h-[5.25rem] lg:h-[5.75rem] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
+          {/* Brand: a medallion that hangs half below the bar at the top of the page,
+              then tucks inside the bar once the page scrolls */}
+          <Link
+            to="/"
+            aria-label="Urban Tadka 城市塔德卡, home"
+            className="relative block h-full shrink-0 w-[84px] sm:w-[104px] lg:w-[128px]"
           >
-            <NavLink
-              to="/menu"
-              aria-expanded={menuDropdownOpen}
-              className={({ isActive }) => `${pillLinkClass(isActive)} gap-1`}
+            <img
+              src="/assets/opt/brand-logo-320.webp"
+              srcSet="/assets/opt/brand-logo-160.webp 160w, /assets/opt/brand-logo-320.webp 320w"
+              sizes="(min-width: 1024px) 128px, (min-width: 640px) 104px, 84px"
+              alt=""
+              width="320"
+              height="303"
+              className={`absolute left-0 top-1/2 h-auto w-full object-contain origin-left drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                scrolled || drawerOpen
+                  ? '-translate-y-1/2 scale-[0.6]'
+                  : 'translate-y-[calc(-50%+36px)] sm:translate-y-[calc(-50%+42px)] lg:translate-y-[calc(-50%+46px)]'
+              }`}
+            />
+          </Link>
+
+          {/* Desktop navigation */}
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7 xl:gap-9 text-[0.92rem] font-medium">
+            {NAV_LINKS.map((item) =>
+              item.hasDropdown ? (
+                <div
+                  key={item.to}
+                  className="relative"
+                  onMouseEnter={() => setMenuDropdownOpen(true)}
+                  onMouseLeave={() => setMenuDropdownOpen(false)}
+                  onFocus={() => setMenuDropdownOpen(true)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) setMenuDropdownOpen(false);
+                  }}
+                >
+                  <NavLink
+                    to={item.to}
+                    aria-haspopup="true"
+                    aria-expanded={menuDropdownOpen}
+                    className="ut-link py-2"
+                  >
+                    {item.label}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-300 ${menuDropdownOpen ? 'rotate-180' : ''}`}
+                    />
+                  </NavLink>
+                  <div
+                    className={`absolute left-1/2 top-full -translate-x-1/2 pt-4 w-[34rem] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      menuDropdownOpen
+                        ? 'opacity-100 translate-y-0 visible'
+                        : 'opacity-0 -translate-y-2 invisible pointer-events-none'
+                    }`}
+                  >
+                    <div className="bg-ut-ink text-ut-paper p-6 grid grid-cols-[1fr_auto] gap-6 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.5)]">
+                      <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
+                        {MENU_CATEGORIES.map((cat) => (
+                          <li key={cat.id}>
+                            <Link
+                              to={`/menu?category=${cat.id}`}
+                              className="group flex items-baseline justify-between gap-3 py-1.5 border-b border-ut-paper/10 hover:border-ut-clay transition-colors"
+                            >
+                              <span className="font-serif text-[1.02rem] group-hover:text-ut-turmeric transition-colors">
+                                {cat.title}
+                              </span>
+                              <span className="text-[0.7rem] text-ut-paper/50">{cat.chinese}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        to="/menu"
+                        className="self-end inline-flex items-center gap-1.5 text-[0.82rem] text-ut-turmeric hover:text-ut-paper transition-colors whitespace-nowrap"
+                      >
+                        Full menu <ArrowUpRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <NavLink key={item.to} to={item.to} end={item.to === '/'} className="ut-link py-2 whitespace-nowrap">
+                  {item.label}
+                </NavLink>
+              )
+            )}
+          </nav>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a
+              href={RESTAURANT_INFO.restaurantPhoneHref}
+              className="hidden xl:inline-flex items-center gap-2 text-[0.85rem] font-medium opacity-80 hover:opacity-100 transition-opacity"
             >
-              <span>Menu</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  menuDropdownOpen ? 'rotate-180' : ''
+              <Phone className="w-4 h-4" />
+              {RESTAURANT_INFO.restaurantPhone}
+            </a>
+            {!drawerOpen && (
+              <Link
+                to="/book-table"
+                className="ut-btn ut-btn-clay !min-h-[2.5rem] sm:!min-h-[2.75rem] !px-4 sm:!px-5 !text-[0.8rem] sm:!text-[0.86rem]"
+              >
+                <span className="hidden sm:inline">Book your table</span>
+                <span className="sm:hidden">Book</span>
+              </Link>
+            )}
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => setDrawerOpen((v) => !v)}
+              aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={drawerOpen}
+              aria-controls="ut-mobile-menu"
+              className="lg:hidden relative w-11 h-11 flex items-center justify-center rounded-full border border-current [border-color:color-mix(in_srgb,currentColor_35%,transparent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ut-turmeric"
+            >
+              <span className="sr-only">Menu</span>
+              <span
+                aria-hidden="true"
+                className={`absolute h-px w-5 bg-current transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  drawerOpen ? 'rotate-45' : '-translate-y-[4px]'
                 }`}
               />
-            </NavLink>
-
-            {menuDropdownOpen && (
-              <div className="absolute left-0 top-full pt-3 w-72 z-50">
-                <div className="rounded-2xl bg-white border border-[#FF4D00]/25 shadow-2xl p-2">
-                  <Link
-                    to="/menu"
-                    className="block rounded-full px-3.5 py-2 font-mono text-[12px] font-bold text-[#FF4D00] hover:bg-[#FF4D00] hover:text-white transition-colors duration-200 mb-1 border-b border-[#FF4D00]/15"
-                  >
-                    View Full Menu
-                  </Link>
-                  <div className="space-y-0.5">
-                    {MENU_CATEGORIES.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        to={`/menu?category=${cat.id}`}
-                        className="flex items-center justify-between gap-3 rounded-full px-3.5 py-2 font-mono text-[12px] text-[#141414] hover:bg-[#FFF4E6] hover:text-[#FF4D00] transition-colors duration-200"
-                      >
-                        <span className="truncate">{cat.title}</span>
-                        <span className="text-[11px] text-[#555555] shrink-0">{cat.chinese}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
+              <span
+                aria-hidden="true"
+                className={`absolute h-px bg-current transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  drawerOpen ? '-rotate-45 w-5' : 'translate-y-[4px] w-3.5 translate-x-[3px]'
+                }`}
+              />
+            </button>
           </div>
+        </div>
+      </header>
 
-          <NavLink to="/about-us" className={({ isActive }) => pillLinkClass(isActive)}>
-            About
-          </NavLink>
+      {/* Mobile / tablet full-screen menu */}
+      <div
+        id="ut-mobile-menu"
+        ref={overlayRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
+        aria-hidden={!drawerOpen}
+        inert={drawerOpen ? undefined : ''}
+        className="lg:hidden fixed inset-0 z-[55] bg-ut-ink text-ut-paper invisible overflow-y-auto"
+        style={{ clipPath: 'circle(0% at calc(100% - 2.6rem) 2.4rem)' }}
+      >
+        <div className="min-h-full flex flex-col px-5 sm:px-8 pt-24 sm:pt-28 pb-8">
+          <ul className="flex-1">
+            {NAV_LINKS.map((item, idx) => (
+              <li key={item.to} className="border-b border-ut-paper/10">
+                <div className="overflow-hidden flex items-center justify-between">
+                  <NavLink
+                    data-menu-item
+                    to={item.to}
+                    end={item.to === '/'}
+                    className={({ isActive }) =>
+                      `flex items-baseline gap-4 py-3 sm:py-4 font-serif text-[2.1rem] min-[380px]:text-[2.4rem] sm:text-5xl leading-none tracking-[-0.03em] ${
+                        isActive ? 'text-ut-turmeric' : 'hover:text-ut-turmeric'
+                      }`
+                    }
+                  >
+                    <span className="font-body text-[0.7rem] tracking-normal text-ut-paper/40 tabular-nums w-5">
+                      0{idx + 1}
+                    </span>
+                    {item.label}
+                  </NavLink>
+                  {item.hasDropdown && (
+                    <button
+                      data-menu-item
+                      type="button"
+                      onClick={() => setDrawerMenuExpanded((v) => !v)}
+                      aria-label="Show menu categories"
+                      aria-expanded={drawerMenuExpanded}
+                      className="w-11 h-11 flex items-center justify-center rounded-full border border-ut-paper/20"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-300 ${drawerMenuExpanded ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  )}
+                </div>
+                {item.hasDropdown && (
+                  <div
+                    className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      drawerMenuExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <ul className="overflow-hidden grid grid-cols-1 min-[400px]:grid-cols-2 gap-x-4 pl-9">
+                      {MENU_CATEGORIES.map((cat) => (
+                        <li key={cat.id}>
+                          <Link
+                            to={`/menu?category=${cat.id}`}
+                            tabIndex={drawerMenuExpanded ? 0 : -1}
+                            className="flex items-baseline justify-between gap-2 py-2 text-[0.95rem] text-ut-paper/75 hover:text-ut-turmeric"
+                          >
+                            <span>{cat.title}</span>
+                            <span className="text-[0.68rem] text-ut-paper/40">{cat.chinese}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
 
-          <NavLink to="/catering-parties" className={({ isActive }) => pillLinkClass(isActive)}>
-            Catering
-          </NavLink>
-
-          <NavLink to="/gallery" className={({ isActive }) => pillLinkClass(isActive)}>
-            Gallery
-          </NavLink>
-
-          <NavLink to="/contact" className={({ isActive }) => pillLinkClass(isActive)}>
-            Contact
-          </NavLink>
-        </nav>
-
-        {/* Right: Book a Table Button & Mobile Hamburger */}
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/book-table"
-            className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#FF4D00] hover:bg-[#D94100] text-white px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider transition-colors shadow-sm whitespace-nowrap"
-          >
-            Book a Table
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={drawerOpen}
-            className="lg:hidden p-2 rounded-full bg-[#FFF4E6] text-[#141414] border border-[#FF4D00]/25 hover:bg-[#FF4D00] hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF4D00]"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            <div data-menu-meta className="grid grid-cols-2 gap-3">
+              <Link to="/book-table" className="ut-btn ut-btn-clay">
+                <span>Book a table</span>
+              </Link>
+              <a
+                href={`${RESTAURANT_INFO.whatsappUrl}?text=${encodeURIComponent(
+                  'Hello Urban Tadka Hong Kong, I would like to book a table.'
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="ut-btn ut-btn-line-light"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+            <div data-menu-meta className="text-[0.85rem] text-ut-paper/70 leading-relaxed">
+              <p>
+                Lunch {RESTAURANT_INFO.hours.lunch}
+                <br />
+                Dinner {RESTAURANT_INFO.hours.dinner}
+              </p>
+              <a href={RESTAURANT_INFO.restaurantPhoneHref} className="block mt-2 text-ut-paper hover:text-ut-turmeric">
+                {RESTAURANT_INFO.restaurantPhone}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </header>
-
-      {/* Mobile Navigation Drawer (rendered outside backdrop-blur header so fixed inset-0 covers full viewport) */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-            onClick={() => setDrawerOpen(false)}
-            aria-hidden="true"
-          />
-          <aside
-            aria-label="Mobile and full navigation"
-            className="relative z-10 w-80 max-w-[85vw] bg-white text-[#141414] h-full overflow-y-auto flex flex-col justify-between p-6 shadow-2xl border-l border-[#FF4D00]/20"
-          >
-            <div>
-              <div className="flex items-center justify-between pb-5 mb-6 border-b border-[#FF4D00]/20">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src="/assets/brand/urban-tadka-logo.png"
-                    alt="Urban Tadka"
-                    className="w-10 h-10 rounded-full object-contain bg-[#FFF4E6] p-0.5"
-                  />
-                  <div>
-                    <span className="block font-display text-sm font-bold text-[#141414]">
-                      URBAN TADKA
-                    </span>
-                    <span className="block text-[11px] text-[#FF4D00]">
-                      {RESTAURANT_INFO.chineseName}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="p-2 rounded-full text-[#141414] hover:bg-[#FFF4E6] hover:text-[#FF4D00] transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <ul className="space-y-2">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.to}>
-                    {item.hasDropdown ? (
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <NavLink
-                            to={item.to}
-                            className={({ isActive }) =>
-                              `flex-1 rounded-full px-4 py-2 font-mono text-[12px] transition-colors duration-200 ${
-                                isActive
-                                  ? 'bg-[#FF4D00] text-white font-bold'
-                                  : 'text-[#141414] hover:bg-[#FFF4E6] hover:text-[#FF4D00]'
-                              }`
-                            }
-                          >
-                            {item.label}
-                          </NavLink>
-                          <button
-                            type="button"
-                            onClick={() => setDrawerMenuExpanded((prev) => !prev)}
-                            aria-label="Toggle menu categories"
-                            aria-expanded={drawerMenuExpanded}
-                            className="p-2 rounded-full text-[#141414] hover:bg-[#FFF4E6] hover:text-[#FF4D00] transition-colors"
-                          >
-                            <ChevronDown
-                              className={`w-4 h-4 transition-transform ${
-                                drawerMenuExpanded ? 'rotate-180' : ''
-                              }`}
-                            />
-                          </button>
-                        </div>
-                        {drawerMenuExpanded && (
-                          <ul className="mt-2 ml-3 pl-3 border-l border-[#FF4D00]/30 space-y-1">
-                            {MENU_CATEGORIES.map((cat) => (
-                              <li key={cat.id}>
-                                <Link
-                                  to={`/menu?category=${cat.id}`}
-                                  className="block rounded-full px-3 py-1.5 font-mono text-[12px] text-[#555555] hover:bg-[#FFF4E6] hover:text-[#FF4D00] transition-colors"
-                                >
-                                  {cat.title} ({cat.chinese})
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ) : (
-                      <NavLink
-                        to={item.to}
-                        end={item.to === '/'}
-                        className={({ isActive }) =>
-                          `block rounded-full px-4 py-2 font-mono text-[12px] transition-colors duration-200 ${
-                            isActive
-                              ? 'bg-[#FF4D00] text-white font-bold'
-                              : 'text-[#141414] hover:bg-[#FFF4E6] hover:text-[#FF4D00]'
-                          }`
-                        }
-                      >
-                        {item.label}
-                      </NavLink>
-                    )}
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-7">
-                <a
-                  href={RESTAURANT_INFO.whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 w-full rounded-full bg-[#4E9F3D] text-white px-5 py-2.5 font-mono text-[12px] hover:opacity-90 transition-opacity"
-                >
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>Book on WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-6 mt-6 border-t border-[#FF4D00]/20 space-y-3 text-xs text-[#555555]">
-              <p>
-                <strong className="text-[#141414]">Lunch:</strong> {RESTAURANT_INFO.hours.lunch}
-                <br />
-                <strong className="text-[#141414]">Dinner:</strong> {RESTAURANT_INFO.hours.dinner}
-              </p>
-            </div>
-          </aside>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

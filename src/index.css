@@ -152,30 +152,94 @@
   animation: marquee-reverse 28s linear infinite;
 }
 
-/* Split-screen preloader choreography */
-@keyframes preloaderLogoIn {
+/* Preloader: dark panel, medallion and a drawn rule, then the panel lifts away */
+.utp {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #1b1411;
+  color: #f4ebdd;
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  clip-path: inset(0 0 0 0);
+}
+.utp-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+.utp-logo {
+  width: clamp(104px, 26vw, 148px);
+  height: auto;
+  animation: utpLogo 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.utp-name {
+  font-weight: 600;
+  font-size: clamp(0.72rem, 2.6vw, 0.82rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(244, 235, 221, 0.75);
+  animation: utpRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.utp-name span {
+  color: #d9a23a;
+}
+.utp-rule {
+  width: clamp(120px, 30vw, 180px);
+  height: 1px;
+  background: rgba(244, 235, 221, 0.16);
+  overflow: hidden;
+}
+.utp-rule::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #d9531e;
+  transform-origin: left;
+  animation: utpRule var(--utp-duration, 1.3s) cubic-bezier(0.65, 0, 0.35, 1) 0.15s both;
+}
+.utp.is-leaving {
+  animation: utpLift 0.95s cubic-bezier(0.76, 0, 0.24, 1) 0.1s forwards;
+}
+/* Detached copy of the medallion that flies into the header on exit */
+.utp-fly {
+  position: fixed;
+  z-index: 10000;
+  height: auto;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+}
+.utp.is-leaving .utp-inner {
+  animation: utpOut 0.45s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+@keyframes utpLogo {
   from {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.82);
   }
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
-
-@keyframes preloaderRise {
+@keyframes utpRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 36px, 0);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
-
-@keyframes preloaderProgress {
+@keyframes utpRule {
   from {
     transform: scaleX(0);
   }
@@ -183,104 +247,337 @@
     transform: scaleX(1);
   }
 }
-
-@keyframes preloaderSplitLeft {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-64px, 0, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes preloaderSplitRight {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(64px, 0, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes preloaderContentOut {
+@keyframes utpOut {
   to {
     opacity: 0;
+    transform: translateY(-24px);
   }
 }
-
-@keyframes preloaderOpenLeft {
+@keyframes utpLift {
   to {
-    transform: translate3d(-100%, 0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .utp,
+  .utp * {
+    animation: none !important;
   }
 }
 
-@keyframes preloaderOpenRight {
+/* ==========================================================================
+   Urban Tadka homepage redesign. Everything is scoped under `.ut` so the
+   other pages keep their current look.
+   ========================================================================== */
+.ut {
+  --ut-paper: #f4ebdd;
+  --ut-paper-deep: #eadbc5;
+  --ut-ink: #1b1411;
+  --ut-clay: #d9531e;
+  --ut-maroon: #6e2417;
+  --ut-turmeric: #d9a23a;
+  --ut-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 1.02rem;
+}
+
+/* One family throughout: Cabin, a humanist sans in the Johnston / Gill tradition.
+   Headlines run bold and slightly condensed; body copy stays at normal width. */
+.ut h1,
+.ut h2,
+.ut h3,
+.ut h4,
+.ut .font-serif {
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: -0.012em;
+  font-weight: 700;
+  font-stretch: 88%;
+  line-height: 1.05;
+}
+
+.ut-display {
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  font-weight: 700;
+  font-stretch: 82%;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+
+/* Accent words keep their colour, never a synthetic italic */
+.ut em {
+  font-style: normal;
+}
+
+/* Small label face (formerly an italic serif) */
+.ut-serif-italic {
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.01em;
+}
+
+/* Small editorial label: italic serif numeral + rule, used instead of loud uppercase eyebrows */
+.ut-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ut-kicker::before {
+  content: '';
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* Mughal-arch image frame */
+.ut-arch {
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+}
+
+/* Buttons */
+.ut-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.6rem;
+  font-family: 'Cabin', 'Noto Sans TC', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  border-radius: 2px;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.45s var(--ut-ease), border-color 0.45s var(--ut-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ut-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s var(--ut-ease);
+}
+.ut-btn:hover::after,
+.ut-btn:focus-visible::after {
+  transform: scaleY(1);
+}
+.ut-btn:focus-visible {
+  outline: 2px solid var(--ut-turmeric);
+  outline-offset: 3px;
+}
+.ut-btn-clay {
+  background: var(--ut-clay);
+  color: #fff;
+}
+.ut-btn-clay::after {
+  background: var(--ut-ink);
+}
+.ut-btn-ink {
+  background: var(--ut-ink);
+  color: var(--ut-paper);
+}
+.ut-btn-ink::after {
+  background: var(--ut-clay);
+}
+.ut-btn-line-light {
+  border: 1px solid rgba(244, 235, 221, 0.55);
+  color: var(--ut-paper);
+}
+.ut-btn-line-light::after {
+  background: var(--ut-paper);
+}
+.ut-btn-line-light:hover,
+.ut-btn-line-light:focus-visible {
+  color: var(--ut-ink);
+  border-color: var(--ut-paper);
+}
+.ut-btn-line-dark {
+  border: 1px solid rgba(27, 20, 17, 0.35);
+  color: var(--ut-ink);
+}
+.ut-btn-line-dark::after {
+  background: var(--ut-ink);
+}
+.ut-btn-line-dark:hover,
+.ut-btn-line-dark:focus-visible {
+  color: var(--ut-paper);
+  border-color: var(--ut-ink);
+}
+
+/* Animated underline link */
+.ut-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ut-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ut-ease);
+}
+.ut-link:hover::after,
+.ut-link:focus-visible::after,
+.ut-link[aria-current='page']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Paper grain overlay (very light, CSS-only) */
+.ut-grain {
+  position: relative;
+}
+.ut-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Image zoom on hover (desktop pointers only) */
+@media (hover: hover) {
+  .ut-zoom img {
+    transition: transform 1.1s var(--ut-ease);
+  }
+  .ut-zoom:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Horizontal slider */
+.ut-slider {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ut-slider::-webkit-scrollbar {
+  display: none;
+}
+.ut-slider.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none !important;
+  scroll-behavior: auto;
+}
+.ut-slider.is-dragging * {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Forms on the inner pages */
+.ut-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(27, 20, 17, 0.7);
+}
+.ut-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.95rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ut-ink);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(27, 20, 17, 0.18);
+  border-radius: 2px;
+  color-scheme: light;
+  transition: border-color 0.3s var(--ut-ease), background-color 0.3s var(--ut-ease);
+}
+.ut-input::placeholder {
+  color: rgba(27, 20, 17, 0.42);
+}
+.ut-input:hover {
+  border-color: rgba(27, 20, 17, 0.35);
+}
+.ut-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--ut-clay);
+  box-shadow: 0 0 0 3px rgba(217, 83, 30, 0.15);
+}
+.ut-input[aria-invalid='true'] {
+  border-color: #b3261e;
+}
+select.ut-input {
+  appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+.ut-error {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: #b3261e;
+}
+
+/* Darkening layer for sections that the next section slides over (see data-stack) */
+.ut-stack-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #1b1411;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Elements animated by GSAP start hidden only once JS has confirmed motion is allowed */
+.ut-motion [data-split],
+.ut-motion [data-fade],
+.ut-motion [data-hero-fade] {
+  visibility: hidden;
+}
+
+/* Rotating seal */
+@keyframes utSpin {
   to {
-    transform: translate3d(100%, 0, 0);
+    transform: rotate(360deg);
   }
 }
-
-.preloader-logo {
-  animation: preloaderLogoIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
-}
-
-.preloader-eyebrow {
-  animation: preloaderRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-  will-change: transform, opacity;
-}
-
-.preloader-name-area {
-  animation: preloaderRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
-  will-change: transform, opacity;
-}
-
-.preloader-progress-bar {
-  animation: preloaderProgress 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-  will-change: transform;
-}
-
-.preloader-half-left {
-  clip-path: inset(0 50% 0 0);
-  animation: preloaderSplitLeft 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
-  will-change: transform, opacity;
-}
-
-.preloader-half-right {
-  clip-path: inset(0 0 0 50%);
-  animation: preloaderSplitRight 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
-  will-change: transform, opacity;
-}
-
-.preloader-content {
-  animation: preloaderContentOut 0.35s ease 1.6s forwards;
-  will-change: opacity;
-}
-
-.preloader-panel-left {
-  animation: preloaderOpenLeft 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.75s forwards;
-  will-change: transform;
-}
-
-.preloader-panel-right {
-  animation: preloaderOpenRight 0.75s cubic-bezier(0.76, 0, 0.24, 1) 1.75s forwards;
-  will-change: transform;
+.ut-spin {
+  animation: utSpin 28s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .preloader-logo,
-  .preloader-eyebrow,
-  .preloader-name-area,
-  .preloader-progress-bar,
-  .preloader-half-left,
-  .preloader-half-right,
-  .preloader-content,
-  .preloader-panel-left,
-  .preloader-panel-right {
-    animation: none !important;
+  .ut-spin {
+    animation: none;
+  }
+  .ut-btn::after,
+  .ut-link::after {
+    transition: none;
+  }
+}
+
+@keyframes utProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }

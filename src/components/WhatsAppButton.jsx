@@ -1,7 +1,22 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import WhatsAppIcon from './WhatsAppIcon';
 import { RESTAURANT_INFO } from '../data/restaurant';
 
 export default function WhatsAppButton() {
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  // The homepage hero already carries the booking actions, so the button waits until it has passed
+  const [overHero, setOverHero] = useState(isHome);
+
+  useEffect(() => {
+    setOverHero(isHome);
+    if (!isHome) return undefined;
+    const onHero = (e) => setOverHero(Boolean(e.detail));
+    window.addEventListener('ut:hero-dark', onHero);
+    return () => window.removeEventListener('ut:hero-dark', onHero);
+  }, [isHome]);
+
   const href = `${RESTAURANT_INFO.whatsappUrl}?text=${encodeURIComponent(
     'Hello Urban Tadka Hong Kong, I would like to book a table.'
   )}`;
@@ -11,10 +26,14 @@ export default function WhatsAppButton() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label="Book table on WhatsApp"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#4E9F3D] hover:bg-[#3f8531] text-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider shadow-lg transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#4E9F3D] focus:ring-offset-2"
+      aria-label="Book a table on WhatsApp"
+      tabIndex={overHero ? -1 : undefined}
+      // On small screens the homepage has its own booking bar with WhatsApp
+      className={`${isHome ? 'hidden lg:inline-flex' : 'inline-flex'} ${
+        overHero ? 'opacity-0 translate-y-3 pointer-events-none' : 'opacity-100'
+      } fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-[#25803A] hover:bg-[#1d6a2f] text-white pl-3.5 pr-4 py-2.5 font-['Cabin',sans-serif] text-[0.86rem] font-semibold shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A23A] focus-visible:ring-offset-2`}
     >
-      <WhatsAppIcon className="w-4 h-4 shrink-0" />
+      <WhatsAppIcon className="w-[18px] h-[18px] shrink-0" />
       <span className="hidden sm:inline">Book on WhatsApp</span>
       <span className="sm:hidden">WhatsApp</span>
     </a>

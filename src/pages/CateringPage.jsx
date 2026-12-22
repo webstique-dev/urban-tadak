@@ -1,7 +1,10 @@
 import { useState, useRef } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { RESTAURANT_INFO } from '../data/restaurant';
-import Reveal from '../components/Reveal';
+import UtPage from '../components/page/UtPage';
+import PageHero from '../components/page/PageHero';
+import Field, { errorProps } from '../components/page/Field';
+import ResponsiveImage from '../components/home/ResponsiveImage';
 
 const INITIAL_FORM = {
   name: '',
@@ -12,6 +15,23 @@ const INITIAL_FORM = {
   guests: '30',
   message: '',
 };
+
+const SERVICES = [
+  {
+    kicker: 'Catering services',
+    title: 'Full-Service Indian Catering',
+    body: 'Bring the authentic flavours of Urban Tadka to your special events. Our catering services are ideal for corporate events, weddings, family gatherings, and celebrations across Hong Kong. We offer customised Indian menus and attentive service.',
+    eventType: 'Corporate Catering',
+    image: { src: '/assets/catering/catering-buffet.jpg', alt: 'Urban Tadka copper chafing dish buffet catering' },
+  },
+  {
+    kicker: 'Private parties',
+    title: 'Celebrate at Urban Tadka',
+    body: "Celebrate life's special moments at Urban Tadka. Whether it's a birthday, anniversary, engagement, or private get-together, our warm ambience, fresh tandoori dishes, and attentive hospitality create a memorable experience.",
+    eventType: 'Private Party',
+    image: { src: '/assets/catering/private-dining.jpg', alt: 'Private party dining setup at Urban Tadka' },
+  },
+];
 
 export default function CateringPage() {
   const [form, setForm] = useState(INITIAL_FORM);
@@ -47,249 +67,157 @@ export default function CateringPage() {
     setSubmitted(true);
   };
 
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
   return (
-    <div className="bg-white">
-      {/* Header */}
-      <section className="py-12 sm:py-16 bg-[#FFF4E6] text-[#141414] border-b border-[#FF4D00]/15 text-center px-4">
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
-          Events &amp; Celebrations
-        </p>
-        <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight">
-          CATERING &amp; PRIVATE PARTIES
-        </h1>
-        <p className="text-sm sm:text-base text-[#555555] mt-3 max-w-xl mx-auto">
-          Customised Indian menus and attentive hospitality for weddings, corporate events, and
-          private gatherings in Hong Kong.
-        </p>
-      </section>
+    <UtPage>
+      <PageHero
+        kicker="Events & celebrations"
+        title={
+          <>
+            Catering &amp; private <span className="text-ut-clay">parties</span>
+          </>
+        }
+        lead="Customised Indian menus and attentive hospitality for weddings, corporate events, and private gatherings in Hong Kong."
+      />
 
-      {/* Alternating Service Cards */}
-      <section className="bg-white py-16 space-y-12">
-        <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
-          {/* Catering Services */}
-          <Reveal>
-            <div className="bg-white text-[#141414] rounded-3xl border border-black/10 overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
-                  Catering Services
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414] mb-4">
-                  Full-Service Indian Catering
-                </h2>
-                <p className="text-sm sm:text-base text-[#555555] leading-relaxed mb-7">
-                  Bring the authentic flavours of Urban Tadka to your special events. Our catering
-                  services are ideal for corporate events, weddings, family gatherings, and
-                  celebrations across Hong Kong. We offer customised Indian menus and attentive
-                  service.
-                </p>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => jumpToEnquiry('Corporate Catering')}
-                    className="btn-primary"
-                  >
-                    Enquire Now
-                  </button>
+      {/* Two services in alternating, overlapping compositions */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10 space-y-24 sm:space-y-32">
+          {SERVICES.map((service, idx) => {
+            const flip = idx % 2 === 1;
+            return (
+              <article key={service.title} className="grid gap-10 lg:grid-cols-12 lg:items-center">
+                <div className={`lg:col-span-7 ${flip ? 'lg:order-2' : ''}`}>
+                  <div data-clip={flip ? 'left' : 'right'} className="relative aspect-[4/3] overflow-hidden">
+                    <div data-parallax="10" className="absolute -inset-y-[6%] inset-x-0">
+                      <ResponsiveImage
+                        src={service.image.src}
+                        alt={service.image.alt}
+                        sizes="(min-width: 1024px) 800px, 100vw"
+                        className="block h-full w-full"
+                        imgClassName="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              <div className="lg:col-span-6 min-h-[280px] sm:min-h-[380px]">
-                <img
-                  src="/assets/catering/catering-buffet.jpg"
-                  alt="Urban Tadka copper chafing dish buffet catering"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Private Parties */}
-          <Reveal>
-            <div className="bg-white text-[#141414] rounded-3xl border border-black/10 overflow-hidden shadow-card grid grid-cols-1 lg:grid-cols-12">
-              <div className="lg:col-span-6 order-2 lg:order-1 min-h-[280px] sm:min-h-[380px]">
-                <img
-                  src="/assets/catering/private-dining.jpg"
-                  alt="Private party dining setup at Urban Tadka"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div className="lg:col-span-6 order-1 lg:order-2 p-8 sm:p-12 flex flex-col justify-center">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
-                  Private Parties
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414] mb-4">
-                  Celebrate at Urban Tadka
-                </h2>
-                <p className="text-sm sm:text-base text-[#555555] leading-relaxed mb-7">
-                  Celebrate life&apos;s special moments at Urban Tadka. Whether it&apos;s a birthday,
-                  anniversary, engagement, or private get-together, our warm ambience, fresh
-                  tandoori dishes, and attentive hospitality create a memorable experience.
-                </p>
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => jumpToEnquiry('Private Party')}
-                    className="btn-dark"
-                  >
-                    Enquire Now
-                  </button>
+                <div
+                  className={`relative lg:col-span-5 bg-ut-paper lg:p-12 ${
+                    flip ? 'lg:order-1 lg:-mr-24 lg:pl-0' : 'lg:-ml-24 lg:pr-0'
+                  } lg:z-10`}
+                >
+                  <p data-fade className="ut-kicker text-ut-clay">
+                    {service.kicker}
+                  </p>
+                  <h2 data-split className="mt-5 text-[clamp(2rem,5vw,3.3rem)]">
+                    {service.title}
+                  </h2>
+                  <p data-fade className="mt-5 text-[1.05rem] leading-relaxed text-ut-ink/80">
+                    {service.body}
+                  </p>
+                  <div data-fade className="mt-8">
+                    <button
+                      type="button"
+                      onClick={() => jumpToEnquiry(service.eventType)}
+                      className={`ut-btn ${flip ? 'ut-btn-ink' : 'ut-btn-clay'}`}
+                    >
+                      <span>Enquire now</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </Reveal>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* Enquiry Form */}
-      <section ref={formRef} className="py-16 bg-[#FFF4E6] border-t border-[#FF4D00]/15">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="text-center mb-10">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FF4D00] mb-2">
-              Plan Your Event
+      {/* Enquiry form */}
+      <section ref={formRef} className="scroll-mt-24 bg-ut-paper-deep py-20 sm:py-28">
+        <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10 grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p data-fade className="ut-kicker text-ut-clay">
+              Plan your event
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#141414]">
-              Catering &amp; Event Enquiry
+            <h2 data-split className="mt-5 text-[clamp(2rem,5vw,3.3rem)]">
+              Catering &amp; event enquiry
             </h2>
-            <p className="text-sm text-[#555555] mt-2">
-              Reach us directly at {RESTAURANT_INFO.restaurantPhone} or submit your event details
-              below.
+            <p data-fade className="mt-5 leading-relaxed text-ut-ink/75">
+              Reach us directly at{' '}
+              <a href={RESTAURANT_INFO.restaurantPhoneHref} className="font-semibold text-ut-ink ut-link">
+                {RESTAURANT_INFO.restaurantPhone}
+              </a>{' '}
+              or submit your event details below.
             </p>
           </div>
 
-          {submitted ? (
-            <div className="bg-white text-[#141414] rounded-2xl border border-emerald-500/40 p-8 text-center space-y-3 shadow-card">
-              <CheckCircle2 className="w-10 h-10 text-emerald-700 mx-auto" />
-              <h3 className="font-display text-2xl font-bold text-[#141414]">Enquiry Received</h3>
-              <p className="text-sm text-[#555555]">
-                Thank you, <strong>{form.name}</strong>. Our events manager will contact you at{' '}
-                <strong>{form.email}</strong> regarding your{' '}
-                <strong>{form.eventType}</strong> for {form.guests} guests on {form.date}.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm(INITIAL_FORM);
-                  setSubmitted(false);
-                }}
-                className="btn-primary mt-2"
-              >
-                Send Another Enquiry
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="bg-white text-[#141414] rounded-2xl border border-black/10 p-6 sm:p-10 space-y-5 shadow-card"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Your Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
-                  />
-                  {errors.name && <p className="text-xs text-red-700 mt-1">{errors.name}</p>}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Your Phone *
-                  </label>
-                  <input
-                    type="tel"
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
-                  />
-                  {errors.phone && <p className="text-xs text-red-700 mt-1">{errors.phone}</p>}
-                </div>
+          <div className="lg:col-span-8 lg:col-start-5">
+            {submitted ? (
+              <div className="bg-ut-paper p-8 sm:p-12" role="status">
+                <CheckCircle2 className="w-10 h-10 text-ut-leaf" />
+                <h3 className="mt-5 text-[2rem]">Enquiry received</h3>
+                <p className="mt-3 leading-relaxed text-ut-ink/75">
+                  Thank you, <strong>{form.name}</strong>. Our events manager will contact you at{' '}
+                  <strong>{form.email}</strong> regarding your <strong>{form.eventType}</strong> for {form.guests} guests on{' '}
+                  {form.date}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(INITIAL_FORM);
+                    setSubmitted(false);
+                  }}
+                  className="ut-btn ut-btn-clay mt-7"
+                >
+                  <span>Send another enquiry</span>
+                </button>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Your Email *
-                  </label>
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
-                  />
-                  {errors.email && <p className="text-xs text-red-700 mt-1">{errors.email}</p>}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Event Type
-                  </label>
-                  <select
-                    value={form.eventType}
-                    onChange={(e) => setForm({ ...form, eventType: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 px-3.5 py-2.5 text-sm bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#FF4D00]"
-                  >
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="bg-ut-paper p-6 sm:p-10 grid gap-6 sm:grid-cols-2">
+                <Field id="cat-name" label="Your name *" error={errors.name}>
+                  <input id="cat-name" type="text" autoComplete="name" value={form.name} onChange={set('name')} className="ut-input" {...errorProps('cat-name', errors.name)} />
+                </Field>
+                <Field id="cat-phone" label="Your phone *" error={errors.phone}>
+                  <input id="cat-phone" type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} className="ut-input" {...errorProps('cat-phone', errors.phone)} />
+                </Field>
+                <Field id="cat-email" label="Your email *" error={errors.email}>
+                  <input id="cat-email" type="email" autoComplete="email" value={form.email} onChange={set('email')} className="ut-input" {...errorProps('cat-email', errors.email)} />
+                </Field>
+                <Field id="cat-type" label="Event type" select>
+                  <select id="cat-type" value={form.eventType} onChange={set('eventType')} className="ut-input">
                     <option>Corporate Catering</option>
                     <option>Private Party</option>
                     <option>Wedding / Reception</option>
                     <option>Family Gathering</option>
                   </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Event Date *
-                  </label>
-                  <input
-                    type="date"
-                    value={form.date}
-                    onChange={(e) => setForm({ ...form, date: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
+                </Field>
+                <Field id="cat-date" label="Event date *" error={errors.date}>
+                  <input id="cat-date" type="date" value={form.date} onChange={set('date')} className="ut-input" {...errorProps('cat-date', errors.date)} />
+                </Field>
+                <Field id="cat-guests" label="Estimated guests">
+                  <input id="cat-guests" type="number" min="5" inputMode="numeric" value={form.guests} onChange={set('guests')} className="ut-input" />
+                </Field>
+                <Field id="cat-message" label="Menu preferences / notes" className="sm:col-span-2">
+                  <textarea
+                    id="cat-message"
+                    rows="4"
+                    value={form.message}
+                    onChange={set('message')}
+                    placeholder="Tell us about vegetarian/non-vegetarian preferences, venue, or timing..."
+                    className="ut-input"
                   />
-                  {errors.date && <p className="text-xs text-red-700 mt-1">{errors.date}</p>}
+                </Field>
+                <div className="sm:col-span-2">
+                  <button type="submit" className="ut-btn ut-btn-clay">
+                    <span>Submit catering enquiry</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                    Estimated Guests
-                  </label>
-                  <input
-                    type="number"
-                    min="5"
-                    value={form.guests}
-                    onChange={(e) => setForm({ ...form, guests: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5">
-                  Menu Preferences / Notes
-                </label>
-                <textarea
-                  rows="4"
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Tell us about vegetarian/non-vegetarian preferences, venue, or timing..."
-                  className="w-full rounded-xl border border-black/15 bg-[#FAF6EE] text-[#141414] placeholder:text-[#737373] px-3.5 py-2.5 text-sm [color-scheme:light] focus:outline-none focus:border-[#FF4D00]"
-                />
-              </div>
-
-              <button type="submit" className="btn-primary">
-                Submit Catering Enquiry
-              </button>
-            </form>
-          )}
+              </form>
+            )}
+          </div>
         </div>
       </section>
-    </div>
+    </UtPage>
   );
 }
